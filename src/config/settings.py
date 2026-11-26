@@ -1,3 +1,4 @@
+
 from __future__ import annotations
 
 import os
@@ -109,6 +110,10 @@ VELOE_SUPPLY_WINDOW_DAYS: int = _get_int("VELOE_SUPPLY_WINDOW_DAYS", 7)
 # ---------------------------------------------------------------------------
 # Pipeline
 # ---------------------------------------------------------------------------
+
+PIPELINE_TZ: str = _get_str("PIPELINE_TZ", "America/Sao_Paulo")
+PIPELINE_START_DATE: str = _get_str("PIPELINE_START_DATE")
+PIPELINE_END_DATE: str = _get_str("PIPELINE_END_DATE")
 
 LOG_PREFIX: str = _get_str("PIPELINE_LOG_PREFIX", "[VELOE]")
 SHOW_PROGRESS: bool = _get_bool("PIPELINE_SHOW_PROGRESS", True)
@@ -249,6 +254,14 @@ def check_required_envs() -> None:
         missing.append("MONDAY_BOARD_NAME")
     if not N8N_SUMMARY_WEBHOOK_URL:
         missing.append("N8N_SUMMARY_WEBHOOK_URL")
+
+    if not PIPELINE_TZ:
+        missing.append("PIPELINE_TZ")
+    if not PIPELINE_START_DATE:
+        missing.append("PIPELINE_START_DATE")
+    if not PIPELINE_END_DATE:
+        missing.append("PIPELINE_END_DATE")
+
     if missing:
         raise EnvironmentError(f"Variaveis obrigatorias nao configuradas: {missing}")
 
@@ -256,6 +269,9 @@ def check_required_envs() -> None:
     print(f"{LOG_PREFIX} [INFO] MONDAY_API_TOKEN  : {_mask_token(MONDAY_API_TOKEN)}")
     print(f"{LOG_PREFIX} [INFO] MONDAY_BOARD_ID   : {_mask_id(MONDAY_BOARD_ID)}")
     print(f"{LOG_PREFIX} [INFO] VELOE_CONTRACT     : {_mask_id(VELOE_CONTRACT)}")
+    print(f"{LOG_PREFIX} [INFO] PIPELINE_TZ        : {PIPELINE_TZ}")
+    print(f"{LOG_PREFIX} [INFO] PIPELINE_START_DATE: {PIPELINE_START_DATE}")
+    print(f"{LOG_PREFIX} [INFO] PIPELINE_END_DATE  : {PIPELINE_END_DATE}")
     print(f"{LOG_PREFIX} [INFO] HTTP_MAX_RETRIES   : {HTTP_MAX_RETRIES}")
     print(f"{LOG_PREFIX} [INFO] HTTP_REQUEST_TIMEOUT: {HTTP_REQUEST_TIMEOUT}s")
     print(f"{LOG_PREFIX} [INFO] MONDAY_PAGE_SIZE   : {MONDAY_PAGE_SIZE}")
@@ -265,3 +281,8 @@ def check_required_envs() -> None:
     print(f"{LOG_PREFIX} [INFO] DELETE_DUPLICATE   : {PIPELINE_DELETE_DUPLICATE_DRY_RUN}")
     print(f"{LOG_PREFIX} [INFO] DELETE_ORPHAN      : {PIPELINE_DELETE_ORPHAN_DRY_RUN}")
     print(f"{LOG_PREFIX} [INFO] ===================================")
+
+if __name__ == "__main__":
+    # Autoteste: valida o ambiente e imprime as configuracoes mascaradas.
+    # Uso: python -u -m src.config.settings
+    check_required_envs()
